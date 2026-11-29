@@ -1,9 +1,9 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
-  import { WebRtcStreamClient, type WebRtcMetrics } from '$lib/services/webRtcStreamClient';
+  import { WEBRTC_TARGET_FPS, WebRtcStreamClient, type WebRtcMetrics } from '$lib/services/webRtcStreamClient';
   import { OpticalFlowService, type OpticalFlowResult } from '$lib/services/opticalFlowService';
 
-  let { offerUrl, targetFps = 60, diagnostics = false, suspended = false }: {
+  let { offerUrl, targetFps = WEBRTC_TARGET_FPS, diagnostics = false, suspended = false }: {
     offerUrl: string; targetFps?: number; diagnostics?: boolean; suspended?: boolean;
   } = $props();
   let video = $state<HTMLVideoElement>();

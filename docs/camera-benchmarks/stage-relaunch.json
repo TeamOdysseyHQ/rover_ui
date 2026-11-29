@@ -1,0 +1,20 @@
+{
+  "prepare": {
+    "command": "mkdir -p /home/administratror/rover-camera-benchmark; test ! -f /home/administratror/rover-camera-benchmark/pid || ! kill -0 $(cat /home/administratror/rover-camera-benchmark/pid) 2>/dev/null",
+    "stdout": "",
+    "stderr": "",
+    "exit_code": 0
+  },
+  "compile": {
+    "command": "/home/administratror/Projects/RoverAPI_Endpoint/.venv/bin/python -m py_compile /home/administratror/rover-camera-benchmark/server.py /home/administratror/rover-camera-benchmark/gstreamer_capture.py",
+    "stdout": "",
+    "stderr": "",
+    "exit_code": 0
+  },
+  "launch": {
+    "command": "nohup /home/administratror/Projects/RoverAPI_Endpoint/.venv/bin/python /home/administratror/rover-camera-benchmark/server.py > /home/administratror/rover-camera-benchmark/server.log 2>&1 < /dev/null & echo $! > /home/administratror/rover-camera-benchmark/pid; cat /home/administratror/rover-camera-benchmark/pid",
+    "stdout": "10578\n",
+    "stderr": "",
+    "exit_code": 0
+  }
+}

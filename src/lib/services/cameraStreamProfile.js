@@ -20,7 +20,7 @@ export function selectCameraMode(formats, width, height, fallbackFps = 30) {
         .filter(size => size.width === width && size.height === height)
         .flatMap(size => (size.frame_rates ?? []).map(fps => ({ fps, pixelFormat: format.fourcc }))));
     const valid = modes.filter(mode => Number.isFinite(mode.fps) && mode.fps > 0 && /^[A-Z0-9]{4}$/.test(mode.pixelFormat));
-    valid.sort((a, b) => b.fps - a.fps);
+    valid.sort((a, b) => b.fps - a.fps || Number(b.pixelFormat === 'MJPG') - Number(a.pixelFormat === 'MJPG'));
     // Prefer an actually advertised rate within the transport limit.
     const best = valid.find(mode => mode.fps <= MAX_STREAM_FPS + 0.1) ?? valid[0];
     const fallback = Number.isFinite(fallbackFps) && fallbackFps > 0 ? fallbackFps : 30;

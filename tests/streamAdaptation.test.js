@@ -20,6 +20,14 @@ test('unknown mode keeps a reported fallback without inventing capability', () =
     assert.equal(selectCameraMode([], 640, 480, NaN).fps, 30);
 });
 
+test('equal advertised rates prefer the measured MJPG capture format', () => {
+    const equal = ['YUYV', 'MJPG'].map(fourcc => ({
+        fourcc,
+        resolutions: [{ width: 640, height: 480, frame_rates: [30] }],
+    }));
+    assert.equal(selectCameraMode(equal, 640, 480).pixelFormat, 'MJPG');
+});
+
 test('advertised FPS remains visible when the stream ceiling is lower', () => {
     const result = selectCameraMode([{ fourcc: 'MJPG', resolutions: [{ width: 640, height: 480, frame_rates: [120] }] }], 640, 480);
     assert.equal(result.fps, 60);

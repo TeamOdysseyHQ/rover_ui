@@ -1,0 +1,7 @@
+{
+  "temporary_firewall": {
+    "stdout": "Rule added\n",
+    "stderr": "",
+    "exit_code": 0
+  }
+}

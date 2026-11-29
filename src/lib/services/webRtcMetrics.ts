@@ -9,6 +9,13 @@ export type WebRtcMetrics = {
     adaptiveQuality: boolean;
     latencyMs?: number;
     clockUncertaintyMs?: number;
+    codec?: string;
+    frameWidth?: number;
+    frameHeight?: number;
+    roundTripMs?: number;
+    transportProtocol?: string;
+    localAddress?: string;
+    remoteAddress?: string;
 };
 
 /** Join source delivery timestamps to browser presentation callbacks, without holding video frames. */
@@ -60,7 +67,9 @@ export class WebRtcStatsSampler {
 
     sample(report: RTCStatsReport): Omit<WebRtcMetrics, 'targetFps' | 'scale' | 'adaptiveQuality'> | null {
         let current: any = null;
+        const stats = new Map<string, any>();
         report.forEach(stat => {
+            stats.set(stat.id, stat);
             if (stat.type === 'inbound-rtp' && (stat.kind === 'video' || stat.mediaType === 'video')) current = stat;
         });
         if (!current) return null;
@@ -80,12 +89,24 @@ export class WebRtcStatsSampler {
         const decode = Math.max(0, (current.totalDecodeTime ?? 0) - (old.totalDecodeTime ?? 0));
         const jitter = current.jitter ?? 0;
         if (![lost, decode, jitter].every(Number.isFinite) || jitter < 0) return null;
+        const codec = stats.get(current.codecId);
+        const transport = stats.get(current.transportId);
+        const pair = stats.get(transport?.selectedCandidatePairId);
+        const local = stats.get(pair?.localCandidateId);
+        const remote = stats.get(pair?.remoteCandidateId);
         return {
             fps: frames / seconds,
             bitrateBps: bytes * 8 / seconds,
             lossRatio: packets + lost > 0 ? lost / (packets + lost) : 0,
             jitterMs: jitter * 1000,
             decodeMs: frames > 0 ? decode * 1000 / frames : 0,
+            ...(codec?.mimeType ? { codec: codec.mimeType } : {}),
+            ...(Number.isFinite(current.frameWidth) ? { frameWidth: current.frameWidth } : {}),
+            ...(Number.isFinite(current.frameHeight) ? { frameHeight: current.frameHeight } : {}),
+            ...(Number.isFinite(pair?.currentRoundTripTime) ? { roundTripMs: pair.currentRoundTripTime * 1000 } : {}),
+            ...(local?.protocol ? { transportProtocol: local.protocol } : {}),
+            ...(local?.address ? { localAddress: local.address } : {}),
+            ...(remote?.address ? { remoteAddress: remote.address } : {}),
         };
     }
 }

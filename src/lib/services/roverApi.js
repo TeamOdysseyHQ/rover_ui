@@ -533,15 +533,20 @@ export async function getSupportedResolutions(cameraName, signal) {
     return await response.json();
 }
 
+export async function getCameraCaptureBackends(signal) {
+    return apiRequest('/api/nav/cameras/capture-backends', { method: 'GET', signal, timeoutMs: 3000 });
+}
+
 /**
  * Start a specific camera
  */
-export async function startCamera(cameraName, width = 1280, height = 720, fps = 30, pixelFormat = undefined, signal) {
+export async function startCamera(cameraName, width = 1280, height = 720, fps = 30, pixelFormat = undefined, signal, captureBackend = 'v4l2') {
     const formData = new FormData();
     formData.append('width', width.toString());
     formData.append('height', height.toString());
     formData.append('fps', fps.toString());
     if (pixelFormat) formData.append('pixel_format', pixelFormat);
+    if (captureBackend !== 'v4l2') formData.append('capture_backend', captureBackend);
     
     const url = `${API_BASE_URL}/api/nav/cameras/${encodeURIComponent(cameraName)}/start`;
     const response = await fetch(url, {
