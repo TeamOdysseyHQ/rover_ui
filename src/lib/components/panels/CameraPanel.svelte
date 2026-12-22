@@ -6,7 +6,6 @@
   import * as api from '$lib/services/roverApi';
   import { cameraResolutions, selectCameraMode, selectCameraResolution } from '$lib/services/cameraStreamProfile.js';
   import H264Viewer from './H264Viewer.svelte';
-  import { WEBRTC_TARGET_FPS } from '$lib/services/webRtcStreamClient';
 
   type Camera = { name: string; device_path: string; default_fps: number; active: boolean; default_resolution: string; formats?: Format[]; camera?: Size & { active: boolean; fps: number } };
   type Size = { width: number; height: number };
@@ -110,7 +109,7 @@
 
 <div class="space-y-4">
   <div class="flex flex-wrap justify-between items-center gap-3 rounded-lg border border-border bg-card p-4">
-    <div><h2 class="font-semibold">Camera control</h2><p class="text-xs text-muted-foreground">H.264 · Low latency · {WEBRTC_TARGET_FPS} FPS delivery target</p></div>
+    <div><h2 class="font-semibold">Camera control</h2><p class="text-xs text-muted-foreground">H.264 · Low latency · Up to 720p60</p></div>
     <div class="flex gap-2">
       <button class="rounded bg-secondary px-3 py-2 text-sm disabled:opacity-40" onclick={() => detectCameras()} disabled={scanning || $apiStatus !== 'connected'}>{scanning ? 'Scanning…' : 'Scan for cameras'}</button>
       <button class="rounded bg-destructive px-3 py-2 text-sm disabled:opacity-40" onclick={stopAllCameras} disabled={!active.size}>Stop all</button>
@@ -130,7 +129,7 @@
           </div>
         </header>
         <div class="aspect-video bg-black">
-          {#if active.has(camera.name)}<H264Viewer offerUrl={api.getCameraWebRtcOfferUrl(camera.name)} targetFps={WEBRTC_TARGET_FPS} suspended={$isFullscreen} diagnostics />
+          {#if active.has(camera.name)}<H264Viewer offerUrl={api.getCameraWebRtcOfferUrl(camera.name)} targetFps={rates.get(camera.name) ?? 60} suspended={$isFullscreen} diagnostics />
           {:else}<div class="flex h-full items-center justify-center text-sm text-muted-foreground">Camera stopped</div>{/if}
         </div>
         <label class="flex items-center justify-between px-3 py-2 text-xs text-muted-foreground">Resolution

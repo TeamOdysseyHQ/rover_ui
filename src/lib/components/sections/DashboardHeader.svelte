@@ -31,7 +31,6 @@
 <header class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 pb-5 border-b border-border">
 	<div>
 		<h1 class="text-3xl font-bold text-foreground tracking-tight mb-3">Skanda Command Center</h1>
-		<a href="/camera-benchmark" class="mb-3 inline-block text-xs text-sky-400 hover:text-sky-300">Camera latency benchmark</a>
 		<div class="flex items-center gap-4 text-sm">
 			<div class="flex items-center gap-2">
 				<span class="text-muted-foreground font-medium">API:</span>

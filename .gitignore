@@ -3,10 +3,6 @@ node_modules
 **/graphify-out/
 /docs/publication/
 /build-audit.log
-/camera-build.log
-/camera-tests.log
-/docs/camera-benchmarks/matrix-*.json
-/docs/camera-benchmarks/*inspection.json
 
 # Local agent context and credentials
 /AGENTS.md

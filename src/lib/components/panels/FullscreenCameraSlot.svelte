@@ -1,7 +1,6 @@
 <script lang="ts">
   import { tick, untrack } from 'svelte';
   import H264Viewer from './H264Viewer.svelte';
-  import { WEBRTC_TARGET_FPS } from '$lib/services/webRtcStreamClient';
   import { apiStatus, roverApiUrl } from '$lib/stores/apiStore';
   import * as api from '$lib/services/roverApi';
   import { selectCameraMode, selectCameraResolution } from '$lib/services/cameraStreamProfile.js';
@@ -77,7 +76,7 @@
       <button class="rounded bg-sky-600 p-2 disabled:opacity-40" disabled={!selectedCamera} onclick={configure}>View camera</button>
     </div>
   {:else}
-    {#if ready}<H264Viewer {offerUrl} targetFps={WEBRTC_TARGET_FPS} />{:else}<p role="status" class="p-4 text-sm text-slate-300">{error || 'Starting camera…'}</p>{/if}
+    {#if ready}<H264Viewer {offerUrl} targetFps={fps} />{:else}<p role="status" class="p-4 text-sm text-slate-300">{error || 'Starting camera…'}</p>{/if}
     {#if ready}<span class="absolute bottom-10 left-2 rounded bg-black/80 px-2 py-1 text-xs">{modeLabel}</span>{/if}
     <button class="absolute top-12 right-2 rounded bg-black/80 px-2 py-1 text-xs" onclick={() => { config = { ...config, isConfigured: false }; }}>Edit</button>
   {/if}
