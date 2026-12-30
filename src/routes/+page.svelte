@@ -11,6 +11,7 @@
 	import * as Drawer from '$lib/components/ui/drawer';
 	import { Terminal } from '@lucide/svelte';
 	import ArmControlPanel from '$lib/components/panels/ArmControlPanel.svelte';
+	import ArmEncoderPanel from '$lib/components/panels/ArmEncoderPanel.svelte';
 	import MotorRpmPanel from '$lib/components/panels/MotorRpmPanel.svelte';
 	
 	// Sections
@@ -108,6 +109,7 @@
 		<main class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 			<div class="space-y-6 xl:col-span-1">
 				<StackHealthPanel />
+				<ArmEncoderPanel />
 			</div>
 
             <div class="space-y-6">

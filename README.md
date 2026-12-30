@@ -1,5 +1,76 @@
 # Rover UI
 
+## Changes in the `arm_encoder` branch
+
+This branch adds an **Arm encoder** panel. It reads the arm controller's seven
+encoders over USB and forwards them to the rover, where they are published to ROS 2.
+No micro-ROS agent is needed on the laptop.
+
+```
+7 encoders -> ESP32 --USB serial--> dashboard --HTTP POST--> rover API --> ROS 2
+```
+
+**Merge together with** the `arm_encoder` branch of RoverAPI_Endpoint, which adds the
+endpoint this panel sends to. The ESP32 also needs the matching ARMController firmware.
+
+### What changed
+
+| File | Change |
+| --- | --- |
+| `src/lib/components/panels/ArmEncoderPanel.svelte` | New. The panel: live values, connect button, send switch |
+| `src/lib/services/encoderSerial.js` | New. Reads the ESP32 over WebSerial, rejects damaged lines, reconnects after unplugging |
+| `src/lib/services/encoderSender.js` | New. Sends the newest reading, one request at a time |
+| `src/lib/services/roverApi.js` | Added `sendArmEncoderJoints()` |
+| `src/routes/+page.svelte` | Shows the panel below Stack health |
+| `tests/encoderSerial.test.js`, `tests/encoderSender.test.js` | New tests |
+
+Existing panels, driving controls and camera code are unchanged. No packages were added.
+
+### How to use it
+
+1. Plug the arm controller's ESP32 into the computer showing the dashboard.
+2. Run `npm ci` once, then `npm run dev`.
+3. Open `http://localhost:5173` in Chrome. The browser blocks USB serial on a LAN address
+   such as `http://192.168.1.2:5173`.
+4. In **Arm encoder**, click **Connect encoder** and pick the CP2102 device. The badge
+   shows **Live** and the table shows each joint's angle and raw value.
+5. To see which joint is which, click **Mark position** and move one. Its row turns green.
+6. Turn on **Send to rover**. It is off by default, and needs the rover to be running the
+   matching API.
+
+If no values appear, the panel says why. The usual causes are another program using the
+port, such as a serial monitor, or the ESP32 running the `debug` firmware.
+
+### What it sends
+
+`POST /api/arm/arm_encoder_joints`, about 20 times a second while the tab is visible:
+
+```json
+{ "joints": [{ "name": "base", "angle": 159.7, "raw": 1817 }] }
+```
+
+All seven joints are in the list. `angle` is in degrees and `raw` is 0-4095. Both are
+`null` when an encoder has no valid reading. These readings do not move the arm.
+
+### Changing the joint mapping
+
+The joint names and wiring live in one table, `ENCODERS` in
+`ARMController/ControllerFirmware/src/main.cpp`. Edit it and upload the firmware.
+The dashboard and API use whatever names the firmware sends, so neither needs a change.
+
+### Review and test
+
+```sh
+npm test
+```
+
+- Tested: all automated tests, and live values from the real ESP32 in Chrome. Joint names were
+  added to the serial line after that; real output in the new format was checked through the
+  same parsing and sending code.
+- Not tested yet: sending to the real rover, and the joint names against the physical arm.
+
+## Video
+
 The dashboard receives H.264 over WebRTC UDP from RoverAPI_Endpoint. GStreamer
 captures and encodes once per camera with x264 ultrafast. Kreo Owl defaults to
 1280×720 at its advertised 60 FPS. MJPEG and JPEG-over-WebSocket playback modes
