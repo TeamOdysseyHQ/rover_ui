@@ -66,7 +66,6 @@ npm test
 
 - Tested: all automated tests, and live readings from the real ESP32 through Chrome to the
   rover, where both topics published at 20 Hz.
-- Not tested yet: the joint names against the physical arm.
 
 ## Video
 
