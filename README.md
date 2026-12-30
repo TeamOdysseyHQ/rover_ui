@@ -64,10 +64,9 @@ The dashboard and API use whatever names the firmware sends, so neither needs a 
 npm test
 ```
 
-- Tested: all automated tests, and live values from the real ESP32 in Chrome. Joint names were
-  added to the serial line after that; real output in the new format was checked through the
-  same parsing and sending code.
-- Not tested yet: sending to the real rover, and the joint names against the physical arm.
+- Tested: all automated tests, and live readings from the real ESP32 through Chrome to the
+  rover, where both topics published at 20 Hz.
+- Not tested yet: the joint names against the physical arm.
 
 ## Video
 
