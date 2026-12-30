@@ -460,6 +460,17 @@ export async function sendArmTarget(angles) {
 }
 
 /**
+ * Send the arm controller's encoder readings. Readings only: this does not move the arm.
+ */
+export async function sendArmEncoderJoints(joints) {
+    return apiRequest('/api/arm/arm_encoder_joints', {
+        method: 'POST',
+        body: JSON.stringify({ joints }),
+        timeoutMs: 1000
+    });
+}
+
+/**
  * Subscribe to arm telemetry
  */
 export async function subscribeToArmTelemetry() {
